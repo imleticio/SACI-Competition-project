@@ -6,5 +6,5 @@ export type AlertData = {
   severity: "low" | "medium" | "high" | null;
   notes?: string;
   location?: { lat: number; lng: number; reference?: string };
-  images?: string[]; // <<--- IMPORTANTE
+  images?: string[];
 };

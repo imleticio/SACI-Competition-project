@@ -407,8 +407,8 @@ export function ReportDetail({ reportId, onBack }: ReportDetailProps) {
             </div>
           ) : (
             <div className="space-y-4">
-              {report.comments.map((comment) => (
-                <div key={comment.id} className="bg-slate-50 rounded-xl p-4 hover:bg-slate-100 transition-colors">
+              {report.comments.map((comment, i) => (
+           <div key={`${comment.id}-${i}`} className="bg-slate-50 rounded-xl p-4 hover:bg-slate-100 transition-colors">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                       {comment.userName.split(' ').map(n => n[0]).join('').slice(0, 2)}
@@ -429,6 +429,7 @@ export function ReportDetail({ reportId, onBack }: ReportDetailProps) {
           )}
         </div>
       </div>
+      
 
       <CommentDialog open={commentDialogOpen} onOpenChange={setCommentDialogOpen} onSubmit={handleAddComment} />
       <RatingDialog
