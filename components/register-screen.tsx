@@ -91,7 +91,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
             <div className="flex justify-center mb-6">
               <div className="w-20 h-20 bg-gradient-to-br from-slate-700 to-slate-900 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform duration-300">
                 <div className="relative">
-                  <MapPin className="w-10 h-10 text-white" strokeWidth={2.5} />
+                  <img src="/raw.png" alt="" />
                   <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full animate-pulse"></div>
                 </div>
               </div>
