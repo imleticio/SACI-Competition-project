@@ -1,3 +1,4 @@
+// lib/reports.ts
 import type { AlertData } from "@/app/page"
 import type { User } from "./auth-context"
 
@@ -9,6 +10,8 @@ export interface Report extends AlertData {
   ratingCount: number
   timestamp: string
   comments: Comment[]
+  // 👇 NUEVO: imágenes opcionales (data URLs base64)
+  images?: string[]
 }
 
 export interface Comment {
@@ -30,6 +33,8 @@ export function saveReport(alertData: AlertData, user: User): Report {
     ratingCount: user.ratingCount,
     timestamp: new Date().toISOString(),
     comments: [],
+    // 👇 si alertData trae imágenes, se guardan; si no, queda undefined
+    images: Array.isArray((alertData as any).images) ? (alertData as any).images : (alertData as any).images ?? undefined,
   }
 
   const reportsJson = localStorage.getItem("saci_reports")

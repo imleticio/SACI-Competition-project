@@ -11,8 +11,8 @@ import { SuccessScreen } from "@/components/success-screen"
 import { StepIndicator } from "@/components/step-indicator"
 import { ReportsFeed } from "@/components/reports-feed"
 import { ReportDetail } from "@/components/report-detail"
-import Image from "next/image"
-import { Plus, List, MapPin, ArrowLeft, LogOut, Flame, Droplets } from "lucide-react"
+import { MapView } from "@/components/map-view"
+import { Plus, List, MapPin, ArrowLeft, LogOut, Flame, Droplets, Map } from "lucide-react"
 import type { Report } from "@/lib/reports"
 
 export type IncidentType = "fire" | "flood" | null
@@ -28,12 +28,12 @@ export interface AlertData {
   notes?: string
 }
 
-type View = "create" | "feed" | "detail"
+type View = "create" | "feed" | "detail" | "map"
 
 export default function Home() {
   const { user, login, register, logout, isLoading } = useAuth()
   const [authView, setAuthView] = useState<"login" | "register">("login")
-  const [view, setView] = useState<View>("feed")
+  const [view, setView] = useState<View>("create")
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null)
 
   const [step, setStep] = useState(1)
@@ -208,25 +208,36 @@ export default function Home() {
           <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-1.5 shadow-sm border border-slate-200/50 inline-flex gap-1">
             <button
               onClick={handleViewReports}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
+              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
                 view === "feed"
                   ? "bg-white text-slate-900 shadow-md shadow-slate-900/10"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
               }`}
             >
               <List className="w-4 h-4" />
-              Ver Reportes
+              <span className="hidden sm:inline">Reportes</span>
             </button>
             <button
               onClick={handleCreateReport}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
+              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
                 view === "create"
-                  ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/30"
+                  ? "bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg shadow-orange-500/30 scale-110"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
               }`}
             >
-              <Plus className="w-4 h-4" />
-              Crear Reporte
+              <Plus className="w-5 h-5" strokeWidth={2.5} />
+              <span className="font-extrabold">Crear Reporte</span>
+            </button>
+            <button
+              onClick={() => setView("map")}
+              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
+                view === "map"
+                  ? "bg-white text-slate-900 shadow-md shadow-slate-900/10"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+              }`}
+            >
+              <Map className="w-4 h-4" />
+              <span className="hidden sm:inline">Mapa</span>
             </button>
           </div>
         </div>
@@ -267,6 +278,7 @@ export default function Home() {
         <div className="bg-white/40 backdrop-blur-sm rounded-3xl border border-white/60 shadow-xl shadow-slate-900/5 overflow-hidden min-h-[400px]">
           <div className="p-6 sm:p-8">
             {view === "feed" && <ReportsFeed onReportClick={handleReportClick} />}
+            {view === "map" && <MapView />}
             {view === "detail" && selectedReportId && (
               <ReportDetail reportId={selectedReportId} onBack={handleBackToFeed} />
             )}
