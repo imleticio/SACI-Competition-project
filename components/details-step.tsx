@@ -35,30 +35,29 @@ export function DetailsStep({ incidentType, onSubmit, clearOnSubmit = true }: De
   // Idempotency-Key por intento (se genera al primer click y se reutiliza si el handler se dispara dos veces)
   const idempotencyKeyRef = useRef<string | null>(null);
 
-  // Cargar imágenes guardadas al montar
+  // Cargar imágenes guardadas al montar (buffer temporal de la demo)
   useEffect(() => {
     setImages(getImages());
   }, []);
 
   // Evitar submit por Enter si está dentro de un <form>
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter") {
-        const target = e.target as HTMLElement | null;
-        // si el foco está en textarea, permitir Enter normal
-        if (target && target.tagName === "TEXTAREA") return;
-        // bloquear submit accidental
-        e.preventDefault();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, { capture: true });
-    return () => window.removeEventListener("keydown", onKeyDown, { capture: true } as any);
-  }, []);
+useEffect(() => {
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Enter") {
+      const target = e.target as HTMLElement | null;
+      if (target && target.tagName === "TEXTAREA") return;
+      e.preventDefault();
+    }
+  };
+  window.addEventListener("keydown", onKeyDown, true);   // <— booleano
+  return () => window.removeEventListener("keydown", onKeyDown, true);
+}, []);
 
-  const handleImageCapture = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
 
+const handleImageCapture = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const files = e.target.files;
+  if (!files) return;
+  try {
     const current = new Set(getImages());
     for (const file of Array.from(files)) {
       const dataUrl = await fileToDataURLCompressed(file, 900, 0.75);
@@ -68,50 +67,58 @@ export function DetailsStep({ incidentType, onSubmit, clearOnSubmit = true }: De
       }
     }
     setImages(Array.from(current));
+  } catch (err) {
+    console.error("Error guardando imágenes:", err);
+    // opcional: toast("No se pudieron guardar todas las fotos (límite de almacenamiento).");
+  } finally {
     e.target.value = "";
-  };
+  }
+};
+
 
   const removeImage = (index: number) => {
     removeImageAt(index);
     setImages(getImages());
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!severity) return;
-    if (submittingRef.current) return; // bloqueo re-entradas
+    if (submittingRef.current) return;
     submittingRef.current = true;
 
     try {
-      // Generar (una sola vez) la Idempotency-Key para este intento
       if (!idempotencyKeyRef.current) {
         idempotencyKeyRef.current = newIdempotencyKey();
       }
 
       const kind: IncidentKind = incidentType === "fire" ? "fire" : "flood";
 
-      // Guardar en localStorage con idempotencia por clave
-      const { saved } = saveReportByKey({
-        idempotencyKey: idempotencyKeyRef.current,
+      // ⬇️ pasamos SIEMPRE un string (non-null) para la key
+      const { saved /*, id*/ } = saveReportByKey({
+        idempotencyKey: idempotencyKeyRef.current!, // <-- importante
         type: kind,
         severity,
-        notes: notes.trim(), // evita duplicar por espacios distintos
+        notes: notes.trim(),
         images,
+
+        // ⬇️ opcional: si querés persistir autor/ubicación ahora o más adelante:
+        // userId: user?.id,
+        // userName: `${user?.nombre} ${user?.apellido}`,
+        // location: { lat, lng, reference },
       });
 
-      // Notificar al padre (no debe volver a escribir en localStorage)
-      onSubmit(severity, notes, images);
-
-      if (clearOnSubmit) {
-        clearImages();
-        setImages([]);
+      if (saved) {
+        await Promise.resolve(onSubmit(severity, notes, images));
+        if (clearOnSubmit) {
+          clearImages();     // limpia el buffer temporal del picker
+          setImages([]);
+          setNotes("");      // opcional: reset UI
+          setSeverity(null); // opcional: reset UI
+        }
+        idempotencyKeyRef.current = null; // nueva key para el próximo intento
+      } else {
+        // opcional: toast("Este reporte ya se registró.")
       }
-
-      // Si te quedás en esta pantalla para otro envío, resetea la key para un nuevo intento
-      idempotencyKeyRef.current = null;
-
-      // Podés mostrar un toast según saved si querés
-      // e.g., if (!saved) toast("Este reporte ya se registró.");
-
     } finally {
       setTimeout(() => {
         submittingRef.current = false;

@@ -26,6 +26,7 @@ export interface AlertData {
   } | null
   severity: "low" | "medium" | "high" | null
   notes?: string
+   images?: string[]
 }
 
 type View = "create" | "feed" | "detail" | "map"
@@ -74,10 +75,14 @@ export default function Home() {
     setStep(3)
   }
 
-  const handleSubmit = (severity: AlertData["severity"], notes: string) => {
-    setAlertData({ ...alertData, severity, notes })
-    setStep(4)
-  }
+  const handleSubmit = (
+  severity: AlertData["severity"],
+  notes: string,
+  images?: string[]
+) => {
+  setAlertData({ ...alertData, severity, notes, images })
+  setStep(4)
+}
 
   const handleReset = () => {
     setAlertData({
